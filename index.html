@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AMC 8 Logic Reasoning Review Questions</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 25px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .container { max-width: 850px; margin: 30px auto; padding: 0 20px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        h2, h3, h4 { color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        .audio-controls {
+            display: flex; gap: 10px; align-items: center; background: #eef2f3;
+            padding: 15px; border-radius: 8px; margin: 15px 0;
+        }
+
+        .form-group { flex: 1; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        
+        select, input[type="text"] {
+            width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px;
+        }
+
+        .btn {
+            padding: 12px 20px; border: none; border-radius: 8px;
+            cursor: pointer; font-weight: bold; transition: all 0.3s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+
+        .btn-success { background: var(--success-color); color: white; }
+        .btn-speak { background: #9b59b6; color: white; white-space: nowrap; height: 48px; }
+        .btn-primary { background: var(--accent-color); color: white; margin-top: 10px; }
+
+        .option {
+            padding: 15px; margin: 10px 0; border: 2px solid #eee;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .option:hover { border-color: var(--accent-color); background: #f0f8ff; }
+        .option.selected { border-color: var(--success-color); background: #e8f5e9; font-weight: bold; }
+
+        .hint-box { background: #fff9db; border-left: 5px solid #f1c40f; padding: 20px; margin-top: 20px; display: none; }
+        
+        .detailed-solution {
+            background: #fdfdfe; border: 1px solid #ddd; padding: 15px;
+            border-radius: 8px; margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 22px; font-weight: bold;">AMC 8 Logic Reasoning Review Questions</div>
+</header>
+
+<div class="container" id="app"></div>
+
+<script>
+const questions = [
+    {
+        qPassage: "On the most recent exam in Prof. Xochi's class: 5 students earned at least 95%, 13 students earned at least 90%, 27 students earned at least 85%, and 50 students earned at least 80%. How many students earned a score of at least 80% and less than 90%?",
+        options: ["(A) 8", "(B) 14", "(C) 22", "(D) 37", "(E) 45"],
+        correct: 'D',
+        hint: "To find students in the range [80%, 90%), subtract the students who already earned 90% or more from the total who earned 80% or more.",
+        solution: "1. Total students with at least 80% = 50. 2. Students with at least 90% = 13. 3. Students in the 80% to 90% range = 50 - 13 = 37. Answer: (D)"
+    }
+];
+
+// Generate 9 more related logic questions
+for(let i = 2; i <= 10; i++) {
+    let base = 20 + i * 5;
+    let sub = 10 + i;
+    questions.push({
+        qPassage: `Logic Question #${i}: In a club of ${base + 10} members, ${base} members like Math, and ${sub} of those Math-lovers also like Science. If all members like at least one subject, how many members like Math but NOT Science?`,
+        options: [`(A) ${base - sub}`, `(B) ${sub}`, `(C) ${base}`, `(D) 10`, `(E) 5`],
+        correct: 'A',
+        hint: "Total Math lovers minus those who like both Math and Science.",
+        solution: `Total Math = ${base}. Both = ${sub}. Math only = ${base} - ${sub} = ${base - sub}. Answer: (A)`
+    });
+}
+
+let studentName = "";
+let currentIdx = 0;
+let studentAnswers = [];
+let voices = [];
+let voiceIdx = 0;
+
+function loadVoices() {
+    voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+    voices.sort((a, b) => b.name.toLowerCase().includes('female') - a.name.toLowerCase().includes('female'));
+    if(document.getElementById('voiceSelect')) renderVoiceSelect();
+}
+window.speechSynthesis.onvoiceschanged = loadVoices;
+
+function renderVoiceSelect() {
+    const sel = document.getElementById('voiceSelect');
+    if(sel) sel.innerHTML = voices.map((v, i) => `<option value="${i}" ${i==voiceIdx?'selected':''}>${v.name}</option>`).join('');
+}
+
+function speak(text) {
+    window.speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.voice = voices[voiceIdx];
+    window.speechSynthesis.speak(msg);
+}
+
+function speakAllContent() {
+    const appEl = document.getElementById('app');
+    const clone = appEl.cloneNode(true);
+    const selects = clone.querySelectorAll('select');
+    selects.forEach(s => s.remove());
+    speak(clone.innerText);
+}
+
+function renderHome() {
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="card">
+            <h2>🏠 AMC 8 Logic Reasoning Review</h2>
+            <div class="form-group">
+                <label>Student Name:</label>
+                <input type="text" id="userName" placeholder="Enter name..." value="${studentName}">
+            </div>
+            <label>Audio Settings:</label>
+            <div class="audio-controls">
+                <select id="voiceSelect" onchange="voiceIdx=this.value"></select>
+                <button class="btn btn-speak" onclick="speakAllContent()">🔊 Read Lesson</button>
+            </div>
+            <button class="btn btn-success" style="width:100%" onclick="startTest()">🚀 Start 10-Question Test</button>
+        </div>
+
+        <div class="card">
+            <h3>📖 Logic Reasoning Examples</h3>
+            
+            <h4>Master Example: The Inclusion/Exclusion Logic</h4>
+            <p><strong>Problem:</strong> In Prof. Xochi's class: 5 students ≥ 95%, 13 students ≥ 90%, 27 students ≥ 85%, and 50 students ≥ 80%. How many students earned ≥ 80% and < 90%?</p>
+            <div class="detailed-solution">
+                <p>1. Understand the groups: 'At least 80%' includes everyone who got 80, 85, 90, 95 etc. Total = 50.</p>
+                <p>2. Understand the sub-group: 'At least 90%' includes everyone who got 90, 95 etc. Total = 13.</p>
+                <p>3. Logic: To find those between 80% and 90%, we take the whole 80% group and remove the 90% group.</p>
+                <p>4. Calculation: 50 - 13 = 37.</p>
+                <p><strong>Correct Option: (D) 37</strong></p>
+            </div>
+
+            <h4>Example 2: Overlapping Categories</h4>
+            <p><strong>Problem:</strong> There are 30 animals in a zoo. 20 are mammals, and 15 of the mammals have fur. How many mammals do NOT have fur?</p>
+            <div class="detailed-solution">
+                <p>1. Total mammals = 20.</p>
+                <p>2. Mammals with fur = 15.</p>
+                <p>3. Calculation: 20 - 15 = 5.</p>
+            </div>
+
+            <h4>Example 3: Stacked Sets</h4>
+            <p><strong>Problem:</strong> All 100 people at a party have a drink. 60 have soda, and 40 of those soda-drinkers also have ice. How many people are drinking soda WITHOUT ice?</p>
+            <div class="detailed-solution">
+                <p>1. Total soda drinkers = 60.</p>
+                <p>2. Soda with ice = 40.</p>
+                <p>3. Calculation: 60 - 40 = 20.</p>
+            </div>
+        </div>
+    `;
+    loadVoices();
+    setTimeout(speakAllContent, 800);
+}
+
+function startTest() {
+    studentName = document.getElementById('userName').value || "Genius";
+    currentIdx = 0;
+    studentAnswers = [];
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = questions[currentIdx];
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Question ${currentIdx + 1} / 10</h3>
+                <div class="audio-controls" style="margin:0; background:none; padding:0;">
+                    <select id="voiceSelect" style="width:120px" onchange="voiceIdx=this.value"></select>
+                </div>
+            </div>
+            <p style="font-size: 1.2em; margin: 25px 0;">${q.qPassage}</p>
+            <div id="options">
+                ${q.options.map(opt => `<div class="option" onclick="selectOption('${opt}')">${opt}</div>`).join('')}
+            </div>
+            <div id="hintBox" class="hint-box"><strong>Hint:</strong> ${q.hint}</div>
+            <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                <button class="btn btn-primary" onclick="document.getElementById('hintBox').style.display='block'">💡 Hint</button>
+                <button class="btn btn-success" id="nextBtn" style="display:none;" onclick="handleNext()">Next ➡️</button>
+            </div>
+        </div>
+    `;
+    renderVoiceSelect();
+    setTimeout(speakAllContent, 800);
+}
+
+function selectOption(val) {
+    document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+    studentAnswers[currentIdx] = val.charAt(1);
+    document.getElementById('nextBtn').style.display = 'inline-flex';
+}
+
+function handleNext() {
+    if (currentIdx < 9) {
+        currentIdx++;
+        renderQuestion();
+    } else {
+        renderResults();
+    }
+}
+
+function renderResults() {
+    let score = 0;
+    let reviewHtml = questions.map((q, i) => {
+        const isCorrect = studentAnswers[i] === q.correct;
+        if (isCorrect) score++;
+        return `
+            <div class="card" style="border-left: 8px solid ${isCorrect ? '#27ae60' : '#e74c3c'}">
+                <p><strong>Question ${i+1}:</strong> ${isCorrect ? 'Correct ✅' : 'Incorrect ❌'}</p>
+                <p>Your Answer: ${studentAnswers[i]} | Correct: ${q.correct}</p>
+                <div class="detailed-solution">
+                    <strong>Detailed Explanation:</strong><br>${q.solution}
+                </div>
+            </div>
+        `;
+    }).join('');
+
+    const app = document.getElementById('app');
+    app.innerHTML = `
+        <div id="results-page">
+            <div class="card" style="text-align:center;">
+                <h2>📊 Results for ${studentName}</h2>
+                <div style="font-size: 50px; color: #3498db; font-weight:bold;">${score} / 10</div>
+                <button class="btn btn-success" style="width:100%; margin-top:20px;" onclick="renderHome()">🔄 Back to Lesson</button>
+            </div>
+            ${reviewHtml}
+        </div>
+    `;
+    renderVoiceSelect();
+    setTimeout(speakAllContent, 1000);
+}
+
+window.onload = () => { loadVoices(); renderHome(); };
+</script>
+</body>
+</html>
